@@ -1,0 +1,25 @@
+id: H000089
+slug: brown-peterson-task
+title: Brown-Peterson Task
+variant: html
+acquisition: behavior
+maturity: draft
+version:
+  release_tag: v0.1.0
+language: Chinese
+cognitive_domain:
+  - working-memory
+  - short-term-memory
+  - interference
+contracts:
+  taps: v0.2.0
+runtime:
+  profile: web
+short_description: Browser companion for T000089, preserving consonant-trigram encoding, paced backward-counting retention intervals, serial recall, and positional scoring.
+evidence:
+  - https://doi.org/10.1037/h0049234
+  - https://doi.org/10.1080/17470215808416249
+  - https://doi.org/10.1037/a0029588
+maintainer:
+  - TaskBeacon
+

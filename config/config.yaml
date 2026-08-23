@@ -1,0 +1,141 @@
+subinfo_fields:
+  - name: subject_id
+    type: int
+    constraints: {min: 101, max: 999, digits: 3}
+  - name: age
+    type: int
+    constraints: {min: 18, max: 80}
+  - name: gender
+    type: choice
+    choices: [Male, Female, Other]
+subinfo_mapping:
+  subject_id: 被试号
+  age: 年龄
+  gender: 性别
+  Male: 男
+  Female: 女
+  Other: 其他
+  Participant Information: 被试信息
+  registration_failed: 注册失败
+  registration_successful: 注册成功
+  invalid_input: "字段 {field} 输入无效"
+
+window:
+  size: [1280, 800]
+  units: deg
+  screen: 0
+  bg_color: "#F4F4F2"
+  fullscreen: false
+  monitor_width_cm: 35.5
+  monitor_distance_cm: 57
+
+task:
+  task_name: Brown-Peterson Task
+  save_path: ./outputs/web
+  language: Chinese
+  voice_name: zh-CN-YunyangNeural
+  voice_enabled: false
+  total_blocks: 8
+  total_trials: 48
+  trial_per_block: 6
+  practice_trials: 2
+  retention_intervals_s: [3, 6, 9, 12, 15, 18]
+  decrement_steps: [3, 4]
+  metronome_hz: 2.0
+  conditions:
+    - retention_3s_step_3
+    - retention_3s_step_4
+    - retention_6s_step_3
+    - retention_6s_step_4
+    - retention_9s_step_3
+    - retention_9s_step_4
+    - retention_12s_step_3
+    - retention_12s_step_4
+    - retention_15s_step_3
+    - retention_15s_step_4
+    - retention_18s_step_3
+    - retention_18s_step_4
+  recall_keys: [b, c, d, f, g, h, j, k, l, m, n, p, q, r, s, t, v, w, x, z]
+  key_list: [space, b, c, d, f, g, h, j, k, l, m, n, p, q, r, s, t, v, w, x, z]
+  seed_mode: same_within_sub
+  overall_seed: 89089
+  plan_seed: 89089
+  delta: 0.0
+  phase_order: [instruction, encoding, distractor, recall, practice_feedback, iti, block_break, good_bye]
+
+timing:
+  encoding_duration: 1.5
+  recall_window: 15.0
+  feedback_duration: 1.0
+  iti_duration: 0.75
+
+stimuli:
+  instruction_general:
+    type: text
+    font: SimHei
+    text: |
+      Brown–Peterson 短时记忆任务
+
+      每个试次会同时显示三个英文字母、一个三位数和减数（3 或 4）。
+      请记住三个字母；数字消失后，立即从该数字开始，按照节拍大声连续倒数。
+      红色圆点出现时请立即停止倒数，并依次按键输入刚才的三个字母。
+
+      请勿在倒数期间默念字母。准备好后按【空格键】开始两个练习试次。
+    color: "#171717"
+    height: 0.58
+    wrapWidth: 900
+    pos: [0, 0]
+  scored_instruction:
+    type: text
+    font: SimHei
+    text: |
+      练习结束
+
+      正式任务共有 8 组，每组 6 个试次。
+      请继续按照节拍大声倒数；红点出现后，立即按顺序输入三个字母。
+      正式试次不会显示正确答案。
+
+      按【空格键】开始正式任务。
+    color: "#171717"
+    height: 0.62
+    wrapWidth: 900
+    pos: [0, 0]
+  encoding_trigram: {type: text, font: Arial, text: "{trigram}", color: "#111827", height: 1.5, pos: [0, 2.2]}
+  encoding_number: {type: text, font: Arial, text: "{start_number}", color: "#1D4ED8", height: 1.2, pos: [0, -0.2]}
+  encoding_step: {type: text, font: SimHei, text: "每次减 {decrement}", color: "#374151", height: 0.55, wrapWidth: 400, pos: [0, -2.2]}
+  counting_fixation: {type: text, font: Arial, text: "•", color: "#4B5563", height: 0.85, pos: [0, 0]}
+  recall_cue: {type: circle, radius: 0.6, fillColor: "#DC2626", lineColor: "#991B1B", pos: [0, 3.0]}
+  recall_entry: {type: text, font: SimHei, text: "立即停止倒数\n\n第 {position} / 3 个字母\n\n已输入：{typed}", color: "#171717", height: 0.65, wrapWidth: 700, pos: [0, -0.6]}
+  feedback_correct: {type: text, font: SimHei, text: "正确\n\n目标：{target}\n输入：{response}", color: "#15803D", height: 0.72, pos: [0, 0]}
+  feedback_incorrect: {type: text, font: SimHei, text: "请按原顺序回忆\n\n目标：{target}\n输入：{response}", color: "#B91C1C", height: 0.72, pos: [0, 0]}
+  fixation: {type: text, font: Arial, text: "+", color: "#4B5563", height: 0.70, pos: [0, 0]}
+  block_break: {type: text, font: SimHei, text: "第 {block_num} / {total_blocks} 组完成\n\n本组完整回忆正确率：{accuracy}\n\n请充分休息，按【空格键】继续。", color: "#171717", height: 0.62, wrapWidth: 800, pos: [0, 0]}
+  good_bye: {type: text, font: SimHei, text: "任务结束\n\n完整回忆正确率：{exact_accuracy}\n逐字母正确率：{position_accuracy}\n未完成回忆：{timeouts}\n\n感谢您的参与。按【空格键】退出。", color: "#171717", height: 0.62, wrapWidth: 800, pos: [0, 0]}
+  metronome_ticks: {type: sound, file: assets/audio/metronome_2hz_18s.wav}
+
+triggers:
+  map:
+    experiment_start: 1
+    block_start: 10
+    block_end: 19
+    encoding_3s: 20
+    encoding_6s: 21
+    encoding_9s: 22
+    encoding_12s: 23
+    encoding_15s: 24
+    encoding_18s: 25
+    distractor_3s: 30
+    distractor_6s: 31
+    distractor_9s: 32
+    distractor_12s: 33
+    distractor_15s: 34
+    distractor_18s: 35
+    recall_cue: 40
+    letter_response: 41
+    recall_timeout: 42
+    feedback_correct: 50
+    feedback_incorrect: 51
+    iti: 60
+    experiment_end: 99
+  driver: {type: mock}
+  policy: {strict: false}
