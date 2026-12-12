@@ -4,6 +4,7 @@ import {
   TaskSettings,
   TrialBuilder,
   mountTaskApp,
+  preloadPsyflowAudio,
   next_trial_id,
   parsePsyflowConfig,
   reset_trial_counter,
@@ -21,7 +22,12 @@ const TASK_ID = "H000089-brown-peterson-task";
 async function loadConfig() {
   const response = await fetch(new URL("./config/config.yaml", import.meta.url));
   if (!response.ok) throw new Error(`Failed to load config: ${response.status} ${response.statusText}`);
-  return parsePsyflowConfig(await response.text(), import.meta.url);
+  const parsed = parsePsyflowConfig(await response.text(), import.meta.url);
+  const ticks = parsed.stim_config.metronome_ticks;
+  if (ticks.type !== "sound") throw new Error("Expected a metronome sound");
+  ticks.file = new URL("./assets/audio/metronome_2hz_18s.wav", import.meta.url).href;
+  await preloadPsyflowAudio([ticks]);
+  return parsed;
 }
 
 function waitScreen(
@@ -46,7 +52,7 @@ function waitScreen(
     stim_id: stimId
   });
   unit.waitAndContinue({ keys: ["space"] });
-  return trial.build();
+  return trial.excludeFromReduced().build();
 }
 
 function compileTrial(settings: SettingsView, stimBank: StimBank, plan: TrialPlan, blockId: string): CompiledTrial {
@@ -60,7 +66,7 @@ function compileTrial(settings: SettingsView, stimBank: StimBank, plan: TrialPla
   return trial.build();
 }
 
-function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[] {
+export function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[] {
   reset_trial_counter();
   const seed = Number(settings.plan_seed);
   const totalBlocks = Number(settings.total_blocks);
@@ -117,4 +123,3 @@ export async function main(root: HTMLElement) {
 }
 
 export default main;
-

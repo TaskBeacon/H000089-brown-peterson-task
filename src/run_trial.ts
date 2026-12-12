@@ -48,6 +48,9 @@ export function runTrial(
   const itiDuration = numberSetting(settings, "iti_duration", 0.75);
   const recallKeys = (settings.recall_keys as unknown[]).map(String);
 
+  trial.setTrialState("subject_id", settings.subject_id);
+  trial.setTrialState("run_mode", settings.preview_mode === "demo" ? "demo" : "human");
+  trial.setTrialState("phase", "recall");
   Object.entries(plan).forEach(([key, value]) => trial.setTrialState(key, value));
   trial.setTrialState("block_idx", Number(String(trial.block_id ?? "").replace(/\D/g, "")) - 1 || 0);
 
@@ -75,14 +78,14 @@ export function runTrial(
     stimBank.get_and_format("encoding_step", { decrement: plan.decrement })
   );
   context(encoding, "encoding", encodingDuration, [], "encoding_display");
-  encoding.show({ duration: encodingDuration, onset_trigger: triggers[`encoding_${plan.retention_s}s`] });
+  encoding.show({ duration: encodingDuration, onset_trigger: triggers[`encoding_${plan.retention_s}s`] }).to_dict();
 
   const distractor = trial.unit("distractor").addStim(
     stimBank.get("counting_fixation"),
     stimBank.get("metronome_ticks")
   );
   context(distractor, "distractor", plan.retention_s, [], "counting_fixation_metronome");
-  distractor.show({ duration: plan.retention_s, onset_trigger: triggers[`distractor_${plan.retention_s}s`] });
+  distractor.show({ duration: plan.retention_s, onset_trigger: triggers[`distractor_${plan.retention_s}s`] }).to_dict();
 
   for (let position = 1; position <= 3; position += 1) {
     const label = `recall_position_${position}`;
@@ -110,7 +113,7 @@ export function runTrial(
       response_trigger: triggers.letter_response,
       timeout_trigger: triggers.recall_timeout,
       terminate_on_response: true
-    });
+    }).to_dict();
   }
 
   if (plan.is_practice) {
@@ -129,19 +132,19 @@ export function runTrial(
         const response = [1, 2, 3].map((position) => responseOf(snapshot, position) ?? "").join("");
         return response === plan.trigram ? triggers.feedback_correct : triggers.feedback_incorrect;
       }
-    });
+    }).to_dict();
   }
 
   const iti = trial.unit("iti").addStim(stimBank.get("fixation"));
   context(iti, "iti", itiDuration, [], "fixation");
-  iti.show({ duration: itiDuration, onset_trigger: triggers.iti });
+  iti.show({ duration: itiDuration, onset_trigger: triggers.iti }).to_dict();
 
   trial.finalize((snapshot, _runtime, helpers) => {
     const responseLetters = [1, 2, 3].map((position) => responseOf(snapshot, position));
     const recalled = responseLetters.filter((value): value is string => value !== null).join("");
-    const responseRts = [1, 2, 3]
-      .map((position) => Number(snapshot.units[`recall_position_${position}`]?.rt))
-      .filter(Number.isFinite);
+    const responseRts = [1, 2, 3].filter(position => responseOf(snapshot, position) !== null)
+      .map((position) => snapshot.units[`recall_position_${position}`]?.rt)
+      .filter((rt): rt is number => typeof rt === "number" && Number.isFinite(rt));
     const positionCorrect = [0, 1, 2].map((index) => responseLetters[index] === plan.trigram[index]);
     const recallComplete = responseLetters.every((value) => value !== null);
     const exactRecall = recallComplete && recalled === plan.trigram;
@@ -149,7 +152,7 @@ export function runTrial(
     helpers.setTrialState("recalled_trigram", recalled);
     helpers.setTrialState("response_letters", responseLetters.filter((value) => value !== null));
     helpers.setTrialState("response_rts", responseRts);
-    helpers.setTrialState("recall_latency_s", responseRts.length ? responseRts.reduce((a, b) => a + b, 0) : null);
+    helpers.setTrialState("recall_latency_s", responseRts.length && responseRts.length === recalled.length ? responseRts.reduce((a, b) => a + b, 0) : null);
     helpers.setTrialState("position_1_correct", positionCorrect[0]);
     helpers.setTrialState("position_2_correct", positionCorrect[1]);
     helpers.setTrialState("position_3_correct", positionCorrect[2]);
